@@ -31,157 +31,150 @@
   <main class="max-w-6xl mx-auto px-4 py-8 flex-1 w-full">
 
     <!-- Mode Switcher Tabs -->
-    <div class="flex gap-2 mb-6 bg-slate-900 p-1.5 rounded-xl border border-slate-800 w-fit">
+    <div class="flex flex-wrap gap-2 mb-6 bg-slate-900 p-1.5 rounded-xl border border-slate-800 w-fit">
       <button id="tab-single" onclick="switchTab('single')" class="px-4 py-2 rounded-lg text-sm font-semibold bg-indigo-600 text-white transition">
-        1. Prediksi Tunggal (Manual)
+        1. Prediksi Tunggal & Riwayat
       </button>
       <button id="tab-batch" onclick="switchTab('batch')" class="px-4 py-2 rounded-lg text-sm font-semibold text-slate-400 hover:text-white transition">
         2. Batch Processing (Upload CSV Kelas)
       </button>
     </div>
 
-    <!-- ==================== TAB 1: SINGLE PREDICTION ==================== -->
-    <div id="panel-single" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-      
-      <!-- Form Input -->
-      <section class="lg:col-span-5 bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl">
-        <h2 class="text-base font-semibold text-white mb-1">Data Akademik Mahasiswa (Sem 1–4)</h2>
-        <p class="text-xs text-slate-400 mb-5">Masukkan indikator akademik untuk menghitung probabilitas kelulusan tepat waktu (≤ 8 semester).</p>
+    <!-- ==================== TAB 1: SINGLE PREDICTION & HISTORY ==================== -->
+    <div id="panel-single" class="space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        
+        <!-- Form Input -->
+        <section class="lg:col-span-5 bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl">
+          <h2 class="text-base font-semibold text-white mb-1">Data Akademik Mahasiswa (Sem 1–4)</h2>
+          <p class="text-xs text-slate-400 mb-5">Hasil analisis otomatis tersimpan di riwayat browser dan dapat dihapus kapan saja.</p>
 
-        <form id="singleForm" class="space-y-4">
+          <form id="singleForm" class="space-y-4">
+            <div>
+              <label class="block text-xs font-medium text-slate-300 mb-1">Nama Mahasiswa</label>
+              <input type="text" id="namaMhs" placeholder="Contoh: Andi Wijaya" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3.5 py-2 text-sm text-white focus:outline-none focus:border-indigo-500" />
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-medium text-slate-300 mb-1">IPK Sem 1–4 (0.00–4.00)</label>
+                <input type="number" id="ipk" step="0.01" min="0" max="4" value="3.20" required class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3.5 py-2 text-sm text-white focus:outline-none focus:border-indigo-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-300 mb-1">Total SKS Lulus (Sem 4)</label>
+                <input type="number" id="sks" min="0" max="110" value="84" required class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3.5 py-2 text-sm text-white focus:outline-none focus:border-indigo-500" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-medium text-slate-300 mb-1">IPS Rata-rata (0.00–4.00)</label>
+                <input type="number" id="ips" step="0.01" min="0" max="4" value="3.15" required class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3.5 py-2 text-sm text-white focus:outline-none focus:border-indigo-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-300 mb-1">Kehadiran Kuliah (%)</label>
+                <input type="number" id="kehadiran" step="0.1" min="0" max="100" value="88.0" required class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3.5 py-2 text-sm text-white focus:outline-none focus:border-indigo-500" />
+              </div>
+            </div>
+
+            <div class="pt-2 flex gap-2">
+              <button type="submit" class="flex-1 bg-indigo-600 hover:bg-indigo-500 text-white font-semibold py-2.5 px-4 rounded-xl text-sm transition shadow-lg shadow-indigo-600/20">
+                Analisis & Simpan
+              </button>
+              <button type="button" onclick="fillSampleRisk()" class="bg-slate-800 hover:bg-slate-700 text-slate-300 font-medium py-2.5 px-3 rounded-xl text-xs transition">
+                Contoh Berisiko
+              </button>
+            </div>
+          </form>
+        </section>
+
+        <!-- Result & AI Advisor -->
+        <section class="lg:col-span-7 space-y-5">
+          <div id="resultCard" class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl">
+            <div class="flex items-start justify-between gap-4 mb-4">
+              <div>
+                <p class="text-xs text-slate-400 uppercase tracking-wider font-semibold">Hasil Klasifikasi Naive Bayes</p>
+                <h3 id="resTitle" class="text-2xl font-bold text-emerald-400 mt-1">TEPAT WAKTU</h3>
+                <p id="resStudent" class="text-xs text-slate-400 mt-0.5">Profil Akademik Uji Standar</p>
+              </div>
+              <span id="riskBadge" class="px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">
+                Risiko Rendah
+              </span>
+            </div>
+
+            <!-- Probability Bars -->
+            <div class="space-y-3 bg-slate-950/70 p-4 rounded-xl border border-slate-800/80 mb-5">
+              <div>
+                <div class="flex justify-between text-xs mb-1">
+                  <span class="text-slate-300 font-medium">Probabilitas Lulus Tepat Waktu (≤ 8 Sem)</span>
+                  <span id="probTepatText" class="font-bold text-emerald-400">99.97%</span>
+                </div>
+                <div class="w-full bg-slate-800 h-2.5 rounded-full overflow-hidden">
+                  <div id="probTepatBar" class="bg-emerald-500 h-full rounded-full transition-all duration-500" style="width: 99.97%"></div>
+                </div>
+              </div>
+
+              <div>
+                <div class="flex justify-between text-xs mb-1">
+                  <span class="text-slate-300 font-medium">Probabilitas Terlambat (&gt; 8 Sem)</span>
+                  <span id="probLambatText" class="font-bold text-rose-400">0.03%</span>
+                </div>
+                <div class="w-full bg-slate-800 h-2.5 rounded-full overflow-hidden">
+                  <div id="probLambatBar" class="bg-rose-500 h-full rounded-full transition-all duration-500" style="width: 0.03%"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- AI Academic Advisor Box -->
+            <div id="advisorBox" class="bg-indigo-950/40 border border-indigo-500/30 rounded-xl p-4">
+              <div class="flex items-center gap-2 mb-1.5">
+                <span class="w-2 h-2 rounded-full bg-indigo-400 animate-pulse"></span>
+                <h4 class="text-xs font-bold uppercase tracking-wider text-indigo-300">Rekomendasi AI Academic Advisor</h4>
+              </div>
+              <p id="advisorText" class="text-sm text-slate-200 leading-relaxed">
+                Risiko Rendah: Performa akademik sangat stabil. Pertahankan konsistensi IPK di atas 3.00 dan mulai persiapkan topik tugas akhir/skripsi sejak semester 6.
+              </p>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- ==================== SAVED HISTORY SECTION ==================== -->
+      <section class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
           <div>
-            <label class="block text-xs font-medium text-slate-300 mb-1">Nama Mahasiswa (Opsional)</label>
-            <input type="text" id="namaMhs" placeholder="Contoh: Andi Wijaya" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3.5 py-2 text-sm text-white focus:outline-none focus:border-indigo-500" />
+            <h3 class="text-base font-semibold text-white">Riwayat Analisis Tersimpan (Browser Storage)</h3>
+            <p class="text-xs text-slate-400">Data tetap tersimpan meski halaman di-refresh. Anda dapat menghapus baris tertentu atau membersihkan semua riwayat.</p>
           </div>
-
-          <div class="grid grid-cols-2 gap-3">
-            <div>
-              <label class="block text-xs font-medium text-slate-300 mb-1">IPK Sem 1–4 (0.00–4.00)</label>
-              <input type="number" id="ipk" step="0.01" min="0" max="4" value="3.20" required class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3.5 py-2 text-sm text-white focus:outline-none focus:border-indigo-500" />
-            </div>
-            <div>
-              <label class="block text-xs font-medium text-slate-300 mb-1">Total SKS Lulus (Sem 4)</label>
-              <input type="number" id="sks" min="0" max="110" value="84" required class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3.5 py-2 text-sm text-white focus:outline-none focus:border-indigo-500" />
-            </div>
-          </div>
-
-          <div class="grid grid-cols-2 gap-3">
-            <div>
-              <label class="block text-xs font-medium text-slate-300 mb-1">IPS Rata-rata (0.00–4.00)</label>
-              <input type="number" id="ips" step="0.01" min="0" max="4" value="3.15" required class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3.5 py-2 text-sm text-white focus:outline-none focus:border-indigo-500" />
-            </div>
-            <div>
-              <label class="block text-xs font-medium text-slate-300 mb-1">Kehadiran Kuliah (%)</label>
-              <input type="number" id="kehadiran" step="0.1" min="0" max="100" value="88.0" required class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3.5 py-2 text-sm text-white focus:outline-none focus:border-indigo-500" />
-            </div>
-          </div>
-
-          <div class="pt-2 flex gap-2">
-            <button type="submit" class="flex-1 bg-indigo-600 hover:bg-indigo-500 text-white font-semibold py-2.5 px-4 rounded-xl text-sm transition shadow-lg shadow-indigo-600/20">
-              Analisis & Prediksi AI
+          <div class="flex gap-2">
+            <button onclick="exportHistoryCSV()" class="px-3 py-1.5 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 border border-emerald-500/30 text-xs font-semibold transition">
+              ⬇ Export Riwayat (.CSV)
             </button>
-            <button type="button" onclick="fillSampleRisk()" class="bg-slate-800 hover:bg-slate-700 text-slate-300 font-medium py-2.5 px-3 rounded-xl text-xs transition" title="Isi contoh mahasiswa berisiko">
-              Contoh Berisiko
+            <button onclick="clearAllHistory()" class="px-3 py-1.5 rounded-lg bg-rose-600/20 hover:bg-rose-600/30 text-rose-300 border border-rose-500/30 text-xs font-semibold transition">
+              🗑️ Hapus Semua
             </button>
-          </div>
-        </form>
-      </section>
-
-      <!-- Result & AI Advisor -->
-      <section class="lg:col-span-7 space-y-5">
-        <div id="resultCard" class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl">
-          <div class="flex items-start justify-between gap-4 mb-4">
-            <div>
-              <p class="text-xs text-slate-400 uppercase tracking-wider font-semibold">Hasil Klasifikasi Naive Bayes</p>
-              <h3 id="resTitle" class="text-2xl font-bold text-emerald-400 mt-1">TEPAT WAKTU</h3>
-              <p id="resStudent" class="text-xs text-slate-400 mt-0.5">Profil Akademik Uji Standar</p>
-            </div>
-            <span id="riskBadge" class="px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">
-              Risiko Rendah
-            </span>
-          </div>
-
-          <!-- Probability Bars -->
-          <div class="space-y-3 bg-slate-950/70 p-4 rounded-xl border border-slate-800/80 mb-5">
-            <div>
-              <div class="flex justify-between text-xs mb-1">
-                <span class="text-slate-300 font-medium">Probabilitas Lulus Tepat Waktu (≤ 8 Sem)</span>
-                <span id="probTepatText" class="font-bold text-emerald-400">99.97%</span>
-              </div>
-              <div class="w-full bg-slate-800 h-2.5 rounded-full overflow-hidden">
-                <div id="probTepatBar" class="bg-emerald-500 h-full rounded-full transition-all duration-500" style="width: 99.97%"></div>
-              </div>
-            </div>
-
-            <div>
-              <div class="flex justify-between text-xs mb-1">
-                <span class="text-slate-300 font-medium">Probabilitas Terlambat (&gt; 8 Sem)</span>
-                <span id="probLambatText" class="font-bold text-rose-400">0.03%</span>
-              </div>
-              <div class="w-full bg-slate-800 h-2.5 rounded-full overflow-hidden">
-                <div id="probLambatBar" class="bg-rose-500 h-full rounded-full transition-all duration-500" style="width: 0.03%"></div>
-              </div>
-            </div>
-          </div>
-
-          <!-- AI Academic Advisor Box -->
-          <div id="advisorBox" class="bg-indigo-950/40 border border-indigo-500/30 rounded-xl p-4">
-            <div class="flex items-center gap-2 mb-1.5">
-              <span class="w-2 h-2 rounded-full bg-indigo-400 animate-pulse"></span>
-              <h4 class="text-xs font-bold uppercase tracking-wider text-indigo-300">Rekomendasi AI Academic Advisor</h4>
-            </div>
-            <p id="advisorText" class="text-sm text-slate-200 leading-relaxed">
-              Risiko Rendah: Performa akademik sangat stabil. Pertahankan konsistensi IPK di atas 3.00 dan mulai persiapkan topik tugas akhir/skripsi sejak semester 6.
-            </p>
           </div>
         </div>
 
-        <!-- Parameter Reference Table -->
-        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
-          <h4 class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-3">Matriks Parameter Model Gaussian Naive Bayes (Data Latih N=320)</h4>
-          <div class="overflow-x-auto">
-            <table class="w-full text-xs text-left border-collapse">
-              <thead>
-                <tr class="border-b border-slate-800 text-slate-400">
-                  <th class="py-2 pr-3">Atribut</th>
-                  <th class="py-2 px-3 text-center">Mean Tepat (μ)</th>
-                  <th class="py-2 px-3 text-center">Var Tepat (σ²)</th>
-                  <th class="py-2 px-3 text-center">Mean Lambat (μ)</th>
-                  <th class="py-2 pl-3 text-center">Var Lambat (σ²)</th>
-                </tr>
-              </thead>
-              <tbody class="divide-y divide-slate-800/60 text-slate-300">
-                <tr>
-                  <td class="py-2 pr-3 font-medium">IPK Sem 1–4</td>
-                  <td class="py-2 px-3 text-center">3.42</td>
-                  <td class="py-2 px-3 text-center">0.0625</td>
-                  <td class="py-2 px-3 text-center">2.65</td>
-                  <td class="py-2 pl-3 text-center">0.0900</td>
-                </tr>
-                <tr>
-                  <td class="py-2 pr-3 font-medium">SKS Lulus</td>
-                  <td class="py-2 px-3 text-center">86.50</td>
-                  <td class="py-2 px-3 text-center">20.2500</td>
-                  <td class="py-2 px-3 text-center">70.00</td>
-                  <td class="py-2 pl-3 text-center">36.0000</td>
-                </tr>
-                <tr>
-                  <td class="py-2 pr-3 font-medium">IPS Rata-rata</td>
-                  <td class="py-2 px-3 text-center">3.40</td>
-                  <td class="py-2 px-3 text-center">0.0729</td>
-                  <td class="py-2 px-3 text-center">2.60</td>
-                  <td class="py-2 pl-3 text-center">0.0841</td>
-                </tr>
-                <tr>
-                  <td class="py-2 pr-3 font-medium">Kehadiran (%)</td>
-                  <td class="py-2 px-3 text-center">90.00</td>
-                  <td class="py-2 px-3 text-center">25.0000</td>
-                  <td class="py-2 px-3 text-center">72.00</td>
-                  <td class="py-2 pl-3 text-center">64.0000</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
+        <div class="overflow-x-auto border border-slate-800 rounded-xl">
+          <table class="w-full text-xs text-left border-collapse">
+            <thead class="bg-slate-950 text-slate-300 border-b border-slate-800">
+              <tr>
+                <th class="py-3 px-3">Waktu</th>
+                <th class="py-3 px-3">Nama Mahasiswa</th>
+                <th class="py-3 px-2 text-center">IPK</th>
+                <th class="py-3 px-2 text-center">SKS</th>
+                <th class="py-3 px-2 text-center">IPS</th>
+                <th class="py-3 px-2 text-center">Hadir</th>
+                <th class="py-3 px-3 text-center">Hasil Prediksi</th>
+                <th class="py-3 px-3 text-center">Prob. Tepat</th>
+                <th class="py-3 px-3 text-center">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="historyTableBody" class="divide-y divide-slate-800/70 text-slate-200">
+              <!-- Populated from localStorage -->
+            </tbody>
+          </table>
         </div>
       </section>
     </div>
@@ -257,9 +250,8 @@
     Sistem Informasi — Fakultas Ilmu Komputer • Universitas Singaperbangsa Karawang (2026)
   </footer>
 
-  <!-- Gaussian Naive Bayes & AI Advisor Engine -->
+  <!-- Gaussian Naive Bayes, LocalStorage History & AI Advisor Engine -->
   <script>
-    // Model Parameters (Trained on 320 samples, Prior: Tepat=0.525, Lambat=0.475)
     const MODEL = {
       priorTepat: 0.525,
       priorLambat: 0.475,
@@ -276,6 +268,8 @@
         kehadiran: { mean: 72.00, var: 64.0000 }
       }
     };
+
+    const STORAGE_KEY = "kel6_prediksi_kelulusan_history_v1";
 
     function gaussianPDF(x, mean, variance) {
       const denom = Math.sqrt(2 * Math.PI * variance);
@@ -304,7 +298,6 @@
       const probLambat = total > 0 ? (jointLambat / total) * 100 : 50;
       const isTepat = probTepat >= 50;
 
-      // AI Academic Advisor Logic
       let riskLevel = "Risiko Rendah";
       let advice = "";
 
@@ -332,6 +325,94 @@
       }
 
       return { isTepat, probTepat, probLambat, riskLevel, advice };
+    }
+
+    // History Management (localStorage)
+    function getHistory() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveToHistory(entry) {
+      const history = getHistory();
+      history.unshift(entry);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(history));
+      renderHistoryTable();
+    }
+
+    function deleteHistoryItem(id) {
+      const updated = getHistory().filter(item => item.id !== id);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
+      renderHistoryTable();
+    }
+
+    function clearAllHistory() {
+      if (getHistory().length === 0) return;
+      if (confirm("Hapus semua riwayat analisis yang tersimpan di browser ini?")) {
+        localStorage.removeItem(STORAGE_KEY);
+        renderHistoryTable();
+      }
+    }
+
+    function renderHistoryTable() {
+      const tbody = document.getElementById("historyTableBody");
+      const history = getHistory();
+
+      if (history.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="9" class="py-6 text-center text-slate-500">
+              Belum ada riwayat analisis tersimpan. Klik <b>"Analisis & Simpan"</b> pada formulir di atas untuk menyimpan data.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = history.map(item => {
+        const badge = item.isTepat
+          ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">TEPAT WAKTU</span>`
+          : `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-rose-500/10 text-rose-400 border border-rose-500/30">TERLAMBAT</span>`;
+
+        return `
+          <tr class="hover:bg-slate-800/40 transition">
+            <td class="py-2.5 px-3 text-slate-400 whitespace-nowrap">${item.waktu}</td>
+            <td class="py-2.5 px-3 font-medium text-white">${item.nama}</td>
+            <td class="py-2.5 px-2 text-center">${item.ipk.toFixed(2)}</td>
+            <td class="py-2.5 px-2 text-center">${item.sks}</td>
+            <td class="py-2.5 px-2 text-center">${item.ips.toFixed(2)}</td>
+            <td class="py-2.5 px-2 text-center">${item.kehadiran}%</td>
+            <td class="py-2.5 px-3 text-center">${badge}</td>
+            <td class="py-2.5 px-3 text-center font-semibold ${item.isTepat ? 'text-emerald-400' : 'text-rose-400'}">${item.probTepat.toFixed(2)}%</td>
+            <td class="py-2.5 px-3 text-center">
+              <button onclick="deleteHistoryItem(${item.id})" class="px-2 py-1 rounded bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 text-[11px] font-medium transition">
+                Hapus
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function exportHistoryCSV() {
+      const history = getHistory();
+      if (history.length === 0) {
+        alert("Belum ada riwayat analisis untuk di-export.");
+        return;
+      }
+      let csv = "Waktu,Nama_Mahasiswa,IPK,SKS,IPS,Kehadiran,Prediksi,Probabilitas_Tepat_Waktu,Rekomendasi_AI\n";
+      history.forEach(r => {
+        csv += `"${r.waktu}","${r.nama}",${r.ipk},${r.sks},${r.ips},${r.kehadiran},"${r.isTepat ? 'TEPAT WAKTU' : 'TERLAMBAT'}","${r.probTepat.toFixed(2)}%","${r.advice}"\n`;
+      });
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "riwayat_analisis_mahasiswa.csv";
+      a.click();
     }
 
     // Single Form Handler
@@ -366,6 +447,22 @@
       document.getElementById("probLambatText").textContent = res.probLambat.toFixed(2) + "%";
       document.getElementById("probLambatBar").style.width = res.probLambat.toFixed(2) + "%";
       document.getElementById("advisorText").textContent = res.advice;
+
+      const now = new Date();
+      const waktu = now.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+
+      saveToHistory({
+        id: Date.now(),
+        waktu,
+        nama,
+        ipk,
+        sks,
+        ips,
+        kehadiran,
+        isTepat: res.isTepat,
+        probTepat: res.probTepat,
+        advice: res.advice
+      });
     });
 
     function fillSampleRisk() {
@@ -377,7 +474,6 @@
       document.getElementById("singleForm").dispatchEvent(new Event("submit"));
     }
 
-    // Tab Switcher
     function switchTab(tab) {
       const isSingle = tab === "single";
       document.getElementById("panel-single").classList.toggle("hidden", !isSingle);
@@ -391,7 +487,7 @@
         : "px-4 py-2 rounded-lg text-sm font-semibold text-slate-400 hover:text-white transition";
     }
 
-    // Default 6 Scenario Data (Matches Table 3.6 in UAS Report)
+    // Batch Processing Data
     let currentBatchData = [
       { nama: "Budi Santoso", nim: "2410631250001", ipk: 3.65, sks: 88, ips: 3.70, kehadiran: 95 },
       { nama: "Siti Aminah", nim: "2410631250002", ipk: 2.30, sks: 64, ips: 2.20, kehadiran: 60 },
@@ -510,7 +606,8 @@
       a.click();
     }
 
-    // Initialize default batch table on load
+    // Initialize tables on load
+    renderHistoryTable();
     renderBatchTable(currentBatchData);
   </script>
 </body>
